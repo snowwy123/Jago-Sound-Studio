@@ -14,8 +14,14 @@ With Playwright and Microsoft Edge installed, run `node Source/Tests/sound-refre
 
 For Windows checks, copy Source/Native-probes/sound-refresher.js to a new isolated folder as probe.js and launch Jago-Sound.exe with `--test` followed by that folder. Supplying window.soundOriginalFixture from Source/Tests/0.9/original-bank-fixture.json additionally enables the original-bank comparison. Keep test profiles separate from working profiles. No installer maintenance is exercised by this app probe.
 
-## Interface (0.14)
+## Interface (0.15)
 
 `Source/Web/index.html` holds the bar, the desk (lanes, notes, sound making and saved sounds), the bottom strip and the panel. The music and sound modules still own their controls; `shell.js` runs last, puts those controls in their task, draws the mixer rows and handles Find. `sound.css` holds this studio's colours and parts, including one colour for each musical role.
 
 `look.css`, `look.js` and `fonts` are copies of the look shared by every studio. Edit them in `Jago-Suite/Suite/Look` and run `sync.cjs` there. Run `node Source/Tests/shell-browser.cjs` after interface changes.
+
+## Effects, loudness and playing in
+
+`part-effects.js` holds the per-part effects (`track.fx`, absent when nothing is on) and the loudness measure and limiter used on export (`project.finish`). A project without either sounds the same as in earlier versions. The pump listens for kick notes in any rhythm part, including when one part is exported alone. `play-in.js` holds the Effects and Loudness controls, and records notes from the computer keyboard, the on-screen keys or a MIDI keyboard.
+
+Run `node --test Source/Tests/part-effects.test.cjs` and `node Source/Tests/play-in-browser.cjs [an earlier index.html]`. The second one also compares old projects when given an earlier build. MIDI is tested with simulated messages, not a real keyboard.

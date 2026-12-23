@@ -236,3 +236,12 @@ dialog:has(.sd-song,#exampleCards,.sr-mixer,#sdVoiceCards,.drum-kit-cards,.score
 #soundSettings select{text-transform:capitalize}
 .sd-voice-card small{display:block;margin:1px 0 4px}
 @media(max-width:560px){#soundsView>aside{padding:8px 6px 0}#soundsView>aside .btn{white-space:normal;height:auto;min-height:36px;line-height:1.2;padding:6px 8px}.sfx-nav{flex-direction:column}.sfx-nav button{flex:none;font-size:13px}#srLoopCheck{display:none}#soundShuffle{white-space:nowrap}}
+
+/* Play in */
+#playIn{padding:0 0 10px;flex:none}#playIn[hidden]{display:none}.play-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}.play-tools output{min-width:58px;text-align:center;font-weight:600}.play-tools select{height:36px;border:0;border-radius:8px;background:var(--j-well);padding:0 10px;font-weight:600;color:inherit}.play-tools .check{display:flex;align-items:center;gap:8px}.play-tools .help{margin:0}
+#playRecord[aria-pressed=true]{background:#c0392b;color:#fff}
+#playKeys{position:relative;display:flex;height:72px;touch-action:none;user-select:none}
+#playKeys button{flex:1;min-width:0;margin:0 1px;border:1px solid #14252b33;border-radius:0 0 7px 7px;background:#fff;color:#14252b;display:flex;align-items:end;justify-content:center;padding:0 0 5px;font-size:12px;font-weight:600}
+#playKeys button.sharp{flex:0 0 0;width:0;overflow:visible;position:relative;z-index:1;margin:0;border:0;background:none}#playKeys button.sharp::before{content:'';position:absolute;top:0;left:-11px;width:22px;height:44px;border-radius:0 0 5px 5px;background:#14252b}
+#playKeys button.outside:not(.sharp){background:#e4e6e6}#playKeys button.down{background:var(--j-pick,#f2b12c)}#playKeys button.sharp.down{background:none}#playKeys button.sharp.down::before{background:var(--j-pick,#f2b12c)}
+#playKeys.pads{gap:6px}#playKeys.pads button{border-radius:8px;align-items:center;padding:0;border:0;background:var(--j-well);color:inherit}#playKeys.pads button.down{background:var(--j-pick,#f2b12c);color:#14252b}

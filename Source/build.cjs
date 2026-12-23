@@ -12,6 +12,7 @@ const parts={
  GENERATION_BANK:'generation-bank.js',
  VOICE_KIT:'voice-kit.js',
  DRUM_KITS:'drum-kits.js',
+ PART_EFFECTS:'part-effects.js',
  AUDIO:'audio.js',
  FILES:'files.js',
  APP:'app.js',
@@ -31,6 +32,7 @@ const parts={
  RHYTHM_DIRECTIONS:'rhythm-directions.js',
  RHYTHM_UI:'rhythm-ui.js',
  SOUND_EXAMPLES:'sound-examples.js',
+ PLAY_IN:'play-in.js',
  SHELL:'shell.js'
 };
 let html=read('index.html');
