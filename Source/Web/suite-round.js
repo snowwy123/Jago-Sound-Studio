@@ -14,7 +14,7 @@
 
 
 
- const button=document.createElement('button');button.id='completeSong';button.className='primary wide';button.textContent='Create a complete song…';$('generate').before(button);const selective=document.createElement('button');selective.id='selectGenerate';selective.className='wide';selective.textContent='Choose parts to regenerate…';$('generate').after(selective);
+ const button=document.createElement('button');button.id='completeSong';button.className='primary wide';button.textContent='Create a song…';$('generate').before(button);const selective=document.createElement('button');selective.id='selectGenerate';selective.className='wide';selective.textContent='Choose which parts…';$('generate').after(selective);
 
 
 
@@ -86,7 +86,7 @@ button.onclick=()=>{
 
 
 
- const repeat=document.createElement('label');repeat.className='inline';repeat.innerHTML='<input id=soundPreviewRepeat type=checkbox > Loop sound preview';$('soundPlay').parentElement.before(repeat);$('soundPreviewRepeat').checked=soundRecipe.loop;$('soundPreviewRepeat').onchange=()=>{const loop=$('soundPreviewRepeat').checked;soundChange(()=>soundRecipe.loop=loop)};
+ const repeat=document.createElement('label');repeat.className='check-line';repeat.innerHTML='<input id=soundPreviewRepeat type=checkbox > Repeat';$('soundMetrics').after(repeat);$('soundPreviewRepeat').checked=soundRecipe.loop;$('soundPreviewRepeat').onchange=()=>{const loop=$('soundPreviewRepeat').checked;soundChange(()=>soundRecipe.loop=loop)};
 
 
 
@@ -118,7 +118,7 @@ function transitionWorkshop(){dialog('Shape a section transition','<p>Add a fill
 
 
 
-const transitionButton=document.createElement('button');transitionButton.id='shapeTransition';transitionButton.className='wide';transitionButton.textContent='Shape a transition…';transitionButton.onclick=transitionWorkshop;$('selectGenerate').after(transitionButton);window.MusicSuite.transition=applySectionTransition;
+const transitionButton=document.createElement('button');transitionButton.id='shapeTransition';transitionButton.className='wide';transitionButton.textContent='Add a fill or a breath…';transitionButton.onclick=transitionWorkshop;$('selectGenerate').after(transitionButton);window.MusicSuite.transition=applySectionTransition;
 
 
 

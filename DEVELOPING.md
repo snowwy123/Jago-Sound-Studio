@@ -13,3 +13,9 @@ With Playwright and Microsoft Edge installed, run `node Source/Tests/sound-refre
 `node Source/Tests/sound-audio-integration.cjs` expects Jago-World-Studio, Jago-Library-Studio and Jago-Pulse-Studio beside this checkout. It renders varied compositions, uses real receiving adapters, imports the WAV into Pulse and round-trips MIDI through Library. It writes evidence and WAVs to the output folder in the script. It does not prove musical quality by automated measurements.
 
 For Windows checks, copy Source/Native-probes/sound-refresher.js to a new isolated folder as probe.js and launch Jago-Sound.exe with `--test` followed by that folder. Supplying window.soundOriginalFixture from Source/Tests/0.9/original-bank-fixture.json additionally enables the original-bank comparison. Keep test profiles separate from working profiles. No installer maintenance is exercised by this app probe.
+
+## Interface (0.14)
+
+`Source/Web/index.html` holds the bar, the desk (lanes, notes, sound making and saved sounds), the bottom strip and the panel. The music and sound modules still own their controls; `shell.js` runs last, puts those controls in their task, draws the mixer rows and handles Find. `sound.css` holds this studio's colours and parts, including one colour for each musical role.
+
+`look.css`, `look.js` and `fonts` are copies of the look shared by every studio. Edit them in `Jago-Suite/Suite/Look` and run `sync.cjs` there. Run `node Source/Tests/shell-browser.cjs` after interface changes.

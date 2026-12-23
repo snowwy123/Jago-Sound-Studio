@@ -21,5 +21,5 @@ const SoundExamples=(()=>{
   }
   for(const id of ['exampleType','exampleUse','exampleSketches'])$(id).onchange=draw;$('exampleSearch').oninput=draw;$('stopExamplePreview').onclick=SoundRefiner.endPreview;$('exampleDone').onclick=closeDialog;draw();
  }
- $('examples').textContent='Explore examples…';$('examples').onclick=open;const css=document.createElement('style');css.textContent='dialog:has(#exampleCards){width:min(1050px,calc(100vw - 32px))}.example-tools{display:grid;grid-template-columns:1fr 2fr 1.5fr;gap:12px}.example-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.example-card{padding:15px;border:1px solid var(--line);border-radius:8px}.example-card small{display:block;font-size:11px;color:var(--muted);margin-bottom:8px}.example-card p{min-height:40px}.example-card button{white-space:normal}.example-card .row{justify-content:space-between}@media(max-width:750px){.example-tools{grid-template-columns:1fr}.example-card p{min-height:0}}';document.head.append(css);return{songs,make,open,soundPreview};
+ $('examples').textContent='Examples…';$('examples').onclick=open;return{songs,make,open,soundPreview};
 })();

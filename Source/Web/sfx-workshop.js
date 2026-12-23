@@ -8,9 +8,9 @@ const SfxWorkshop=(()=>{
 
  const side=$('soundsView').querySelector('aside'),search=$('soundSearch');
 
- const generate=document.createElement('button');generate.id='generateSfx';generate.className='primary wide';generate.textContent='Generate sounds\u2026';search.before(generate);
+ const generate=document.createElement('button');generate.id='generateSfx';generate.className='primary wide';generate.textContent='Generate sounds…';search.before(generate);
 
- const nav=document.createElement('div');nav.className='sfx-nav';nav.innerHTML='<button data-sfx-tab="types">Sound types</button><button data-sfx-tab="presets">Built-in variations</button><button data-sfx-tab="generated">Generated</button>';search.before(nav);
+ const nav=document.createElement('div');nav.className='sfx-nav';nav.innerHTML='<button data-sfx-tab="types">All</button><button data-sfx-tab="presets">Presets</button><button data-sfx-tab="generated">Mine</button>';search.before(nav);
 
  const originalTypes=renderSoundTypes;
 
