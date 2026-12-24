@@ -38,7 +38,7 @@ const CraftedVoices=(()=>{
   ribbon:{count:34,power:1.05,tilt:.03,spread:52,formants:[[900,700,1.5]],attack:.45,release:1,open:.75,level:0.320},
   choir:{count:44,power:.85,tilt:.01,spread:30,floor:.09,formants:[[640,110,7],[1100,130,4.2],[2550,240,1.5],[3300,300,.9]],attack:.2,release:.45,open:.35,air:.014,level:0.321},
   cello:{count:40,power:1.02,tilt:.018,spread:5,formants:[[220,90,1.8],[430,160,1.6],[900,350,1.2],[2300,700,1.15]],attack:.09,release:.22,open:.45,vibrato:[5.3,11,.35],level:0.370},
-  flute:{count:9,power:1.6,tilt:.24,spread:5,even:1.15,formants:[],attack:.055,release:.16,open:.2,vibrato:[4.9,9,.3],air:.05,level:0.425},
+  flute:{count:9,power:1.6,tilt:.24,spread:5,even:1.15,formants:[],attack:.055,release:.16,open:.2,vibrato:[4.9,9,.3],air:.026,level:0.425},
   reed:{count:26,power:.95,tilt:.09,spread:4,even:.5,formants:[[1050,420,1.7],[2700,700,1.2]],attack:.045,release:.14,open:.3,vibrato:[5,8,.3],air:.01,level:0.362},
   clarinet:{count:24,power:1,tilt:.07,spread:4,even:.12,formants:[[1500,700,1.4]],attack:.05,release:.14,open:.3,vibrato:[4.6,3,.5],air:.01,level:0.380},
   brass:{count:34,power:.72,tilt:.055,spread:13,formants:[[620,320,1.7],[1300,500,1.3]],attack:.075,release:.22,open:1.5,vibrato:[5,5,.4],level:0.279},
@@ -46,7 +46,7 @@ const CraftedVoices=(()=>{
   violin:{count:32,power:.95,tilt:.03,spread:5,formants:[[290,110,1.7],[470,150,1.5],[1000,350,1.2],[2900,800,1.6]],attack:.07,release:.18,open:.35,vibrato:[5.8,13,.3],level:0.331},
   accordion:{count:30,power:.8,tilt:.06,spread:9,even:.85,formants:[[850,500,1.4],[1900,700,1.2]],attack:.04,release:.1,open:.25,air:.008,turn:[6.1,6],level:0.299},
   oboe:{count:28,power:.55,tilt:.085,spread:4,formants:[[1050,300,2.3],[2900,600,1.8]],attack:.04,release:.12,open:.25,vibrato:[5.1,7,.35],level:0.331},
-  whistle:{count:6,power:2,tilt:.4,spread:5,formants:[],attack:.045,release:.14,open:.1,vibrato:[5.3,12,.25],air:.075,level:0.316},
+  whistle:{count:6,power:2,tilt:.4,spread:5,formants:[],attack:.045,release:.14,open:.1,vibrato:[5.3,12,.25],air:.03,level:0.316},
   organ:{drawbars:[[.5,.45],[1,1],[1.5,.28],[2,.62],[3,.3],[4,.3],[6,.1],[8,.12]],spread:7,formants:[],attack:.008,release:.07,open:0,turn:[5.9,5],level:0.388}
  };
  const named={

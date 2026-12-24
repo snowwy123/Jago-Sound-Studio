@@ -33,3 +33,5 @@ Run `node Source/Tests/crafted-browser.cjs`. Levels and tone were set by measure
 `part-effects.js` holds the per-part effects (`track.fx`, absent when nothing is on) and the loudness measure and limiter used on export (`project.finish`). A project without either sounds the same as in earlier versions. The pump listens for kick notes in any rhythm part, including when one part is exported alone. `play-in.js` holds the Effects and Loudness controls, and records notes from the computer keyboard, the on-screen keys or a MIDI keyboard.
 
 Run `node --test Source/Tests/part-effects.test.cjs` and `node Source/Tests/play-in-browser.cjs [an earlier index.html]`. The second one also compares old projects when given an earlier build. MIDI is tested with simulated messages, not a real keyboard.
+
+The master compressor starts closed, so `AudioEngine.render`, `play` and `hold` give it a short silent run-up (`run(p)`) before the first note. Only projects with `voicing: 2` have it; older ones render exactly as before. `render` cuts the run-up off again.
