@@ -24,6 +24,11 @@ const CraftedVoices=(()=>{
   glassfm:{modes:[[1,1,1],[2.76,.32,.42],[2.77,.14,.45],[5.4,.16,.2],[8.93,.06,.1]],ring:2.4,knock:.05,knockTone:3800,attack:.001,wide:.45,level:0.477},
   vibes:{modes:[[1,1,1],[3.99,.2,.32],[10.1,.05,.09]],ring:4.6,knock:.07,knockTone:1100,attack:.002,wide:.3,shake:[5.2,.17],level:0.316},
   steelpan:{modes:[[1,1,1],[2.003,.55,.8],[2.99,.25,.5],[4.02,.14,.3],[5.1,.06,.15]],ring:1.9,knock:.1,knockTone:1600,attack:.003,wide:.35,bloom:.045,level:0.623}
+ ,
+  handpan:{modes:[[.5,.12,.7],[1,1,1],[2,.5,.75],[3,.3,.55],[4.02,.08,.2],[5.6,.05,.1]],ring:3,knock:.12,knockTone:900,attack:.003,wide:.4,level:0.525},
+  koto:{count:24,tilt:.13,power:.85,pos:.09,stiff:.00009,ring:2.7,damp:.26,strings:[0,1.4],knock:.18,knockTone:2300,attack:.001,wide:.25,body:[[230,1.7],[520,1.4]],level:0.832},
+  harpsi:{count:34,tilt:.035,power:.62,pos:.1,stiff:.00005,ring:2.6,damp:.12,strings:[-.8,.9],knock:.14,knockTone:3600,attack:.0007,wide:.35,level:1.175},
+  tubular:{modes:[[.5,.1,.8],[1,1,1],[1.5,.42,.85],[2.01,.5,.7],[2.66,.3,.45],[3.38,.2,.3],[4.18,.12,.2]],ring:5,knock:.08,knockTone:3000,attack:.0015,wide:.5,level:0.507}
  };
  // Blown, bowed and sung sounds: a spread-out spectrum turned into a loop with no seam.
  // spread: how many players, in cents. formants: [centre, width, gain] resonances that stay put as the pitch moves.
@@ -38,6 +43,10 @@ const CraftedVoices=(()=>{
   clarinet:{count:24,power:1,tilt:.07,spread:4,even:.12,formants:[[1500,700,1.4]],attack:.05,release:.14,open:.3,vibrato:[4.6,3,.5],air:.01,level:0.380},
   brass:{count:34,power:.72,tilt:.055,spread:13,formants:[[620,320,1.7],[1300,500,1.3]],attack:.075,release:.22,open:1.5,vibrato:[5,5,.4],level:0.279},
   trumpet:{count:26,power:.5,tilt:.11,spread:4,formants:[[1100,450,1.8],[2300,700,1.2]],attack:.035,release:.13,open:1,vibrato:[5.4,9,.35],level:0.339},
+  violin:{count:32,power:.95,tilt:.03,spread:5,formants:[[290,110,1.7],[470,150,1.5],[1000,350,1.2],[2900,800,1.6]],attack:.07,release:.18,open:.35,vibrato:[5.8,13,.3],level:0.331},
+  accordion:{count:30,power:.8,tilt:.06,spread:9,even:.85,formants:[[850,500,1.4],[1900,700,1.2]],attack:.04,release:.1,open:.25,air:.008,turn:[6.1,6],level:0.299},
+  oboe:{count:28,power:.55,tilt:.085,spread:4,formants:[[1050,300,2.3],[2900,600,1.8]],attack:.04,release:.12,open:.25,vibrato:[5.1,7,.35],level:0.331},
+  whistle:{count:6,power:2,tilt:.4,spread:5,formants:[],attack:.045,release:.14,open:.1,vibrato:[5.3,12,.25],air:.075,level:0.316},
   organ:{drawbars:[[.5,.45],[1,1],[1.5,.28],[2,.62],[3,.3],[4,.3],[6,.1],[8,.12]],spread:7,formants:[],attack:.008,release:.07,open:0,turn:[5.9,5],level:0.388}
  };
  const named={
@@ -46,12 +55,27 @@ const CraftedVoices=(()=>{
   vibes:{name:'Vibraphone',family:'Mallets',gm:11,note:'Long metal bars with a slow shimmer.'},
   upright:{name:'Upright bass',family:'Bass',gm:32,note:'Woody plucked bass with a short, round note.'},
   clarinet:{name:'Clarinet',family:'Winds',gm:71,note:'Hollow and smooth, with a gentle breath.'},
+  handpan:{name:'Handpan',family:'Mallets',gm:114,note:'A soft steel bowl with a singing octave and fifth.'},
+  koto:{name:'Koto',family:'Strings',gm:107,note:'Silk strings picked near the bridge, clear and quick to fade.'},
+  harpsi:{name:'Harpsichord',family:'Keys',gm:6,note:'Crisp quilled strings; every note speaks at the same strength.'},
+  tubular:{name:'Tubular bells',family:'Mallets',gm:14,note:'Tall church-like bells that ring for a long time.'},
+  violin:{name:'Solo violin',family:'Strings',gm:40,note:'One bowed string with a warm, unhurried vibrato.'},
+  accordion:{name:'Accordion',family:'Winds',gm:21,note:'Two reeds slightly apart, breathing together.'},
+  oboe:{name:'Oboe',family:'Winds',gm:68,note:'Narrow, nasal and clear above other parts.'},
+  whistle:{name:'Wooden whistle',family:'Winds',gm:78,note:'Almost pure, with plenty of breath around it.'},
   trumpet:{name:'Mellow trumpet',family:'Winds',gm:56,note:'A clear brass lead that opens as it holds.'}
  };
  for(const [id,v]of Object.entries(named))Composer.voices[id]={name:v.name,family:v.family,gm:v.gm};
  if(typeof SongRecipes!=='undefined')Object.assign(SongRecipes.palettes,{
   chamber:{melody:['clarinet','flute','cello'],harmony:['strings','pizz'],bass:['upright'],texture:['pizz','harp']},
   club:{melody:['trumpet','vibes','clarinet'],harmony:['epiano','piano'],bass:['upright'],texture:['vibes','steel']}});
+ if(typeof SongRecipes!=='undefined')Object.assign(SongRecipes.palettes,{
+  garden:{melody:['whistle','koto','flute'],harmony:['strings','felt'],bass:['upright'],texture:['handpan','koto']},
+  square:{melody:['violin','accordion','oboe'],harmony:['accordion','nylon'],bass:['upright'],texture:['nylon','harpsi']}});
+ Object.assign(Composer.moods,{
+  garden:{name:'Moss garden',note:'Koto, handpan and a breathy whistle, with room around every note.',tempo:74,scale:'dorian',lead:'koto',bed:'strings',arp:'handpan',bass:'upright',progress:[0,3,0,4],space:.55},
+  square:{name:'Market square',note:'Accordion chords, a solo violin and a walking bass.',tempo:112,scale:'minor',lead:'violin',bed:'accordion',arp:'nylon',bass:'upright',progress:[0,3,4,0],space:.28},
+  clockwork:{name:'Gilded clockwork',note:'Harpsichord figures, an oboe answering and tall bells on the turn.',tempo:104,scale:'harmonic',lead:'oboe',bed:'harpsi',arp:'harpsi',bass:'cello',progress:[0,3,4,0],space:.4}});
  const tines={epiano:{bite:1.5,bell:.1,level:0.355},tine:{bite:2.4,bell:.17,level:0.364}};
  const live={synth:{level:0.472},sub:{level:0.285}};
  const has=id=>!!(struck[id]||held[id]||tines[id]||live[id]),needed=id=>!!named[id];
@@ -172,7 +196,7 @@ const CraftedVoices=(()=>{
  const drum=(pitch,s,turn)=>keep('drum|'+pitch+'|'+JSON.stringify(s)+'|'+turn,()=>drawDrum(pitch,s,turn));
  // Repeated hats and snares take turns between three slightly different hits.
  const turning=[42,38,46,70],turnOf=(time,pitch)=>turning.includes(pitch)?Math.abs(Math.round(time*97))%3:0;
- const ringing=['harp','bell','musicbox','glassfm','kalimba','steelpan','vibes'];
+ const ringing=['harp','bell','musicbox','glassfm','kalimba','steelpan','vibes','handpan','tubular'];
  const release=id=>held[id]?.release??(ringing.includes(id)?1.1:['marimba','pizz'].includes(id)?.5:.18);
  const chokes=new WeakMap();
  function hit(ctx,dest,pitch,time,velocity,value){
