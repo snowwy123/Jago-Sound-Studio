@@ -16,9 +16,14 @@
  const targets=[['','As mixed'],['-16','Video and podcasts · −16'],['-14','Streaming · −14'],['-11','Loud · −11']],loudCard=by('loudnessCard'),loudSelect=by('loudnessTarget');
  loudSelect.innerHTML=targets.map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('');
  loudSelect.onchange=()=>change(()=>{if(loudSelect.value)project.finish={loudness:+loudSelect.value};else delete project.finish},{keepPlaying:true});
+ // Listens to each part alone, then seats them around the melody. One Undo puts the levels back.
+ async function levels(p){const list=[];for(const t of p.tracks){if(t.muted)continue;const b=await A.render(p,{only:t.id,sampleRate:22050});list.push({id:t.id,role:t.role,volume:t.volume,level:PartEffects.loudness([0,1].map(i=>b.getChannelData(i)),b.sampleRate)})}return PartEffects.balance(list)}
+ by('balanceParts').onclick=async e=>{const button=e.currentTarget,p=C.clone(project);button.disabled=true;button.textContent='Listening to each part…';try{const found=await levels(p);if(!found)status('Balancing needs at least two parts that play.');else if(project.id!==p.id)status('The project changed, so its levels were left alone.');else{change(()=>{for(const t of project.tracks)if(found[t.id]!==undefined)t.volume=found[t.id]},again);status('Parts balanced around the melody. Undo puts the levels back.')}}catch(x){status(x.message)}finally{button.disabled=false;button.textContent='Balance parts'}};
  let measuring=false;
  by('loudnessMeasure').onclick=async()=>{if(measuring||!project.tracks.length)return;measuring=true;by('loudnessMeasure').disabled=true;by('loudnessResult').textContent='Listening to the whole track…';try{const b=await A.render(C.clone(project)),channels=[0,1].map(i=>b.getChannelData(i)),level=PartEffects.loudness(channels,b.sampleRate),peak=A.metrics(b).peak;by('loudnessResult').textContent=Number.isFinite(level)?'Loudness '+level.toFixed(1)+' LUFS, highest peak '+(20*Math.log10(Math.max(peak,1e-6))).toFixed(1)+' dB'+(project.finish?', as it will export.':'.'):'The track is silent.'}catch(e){by('loudnessResult').textContent=e.message}finally{measuring=false;by('loudnessMeasure').disabled=false}};
- const renderBase=render;render=function(){renderBase();loudSelect.value=project.finish?String(project.finish.loudness):'';if(!measuring)by('loudnessResult').textContent='Music services turn everything to about −14. Your playback here stays as mixed.';drawKeys()};
+ // Earlier projects keep the instruments they were written with until asked.
+ by('voicing').onchange=()=>change(()=>{if(by('voicing').value==='2')project.voicing=2;else delete project.voicing},again);
+ const renderBase=render;render=function(){renderBase();by('voicing').value=project.voicing===2?'2':'1';by('voicingNote').textContent=project.voicing===2?'Fuller strings, keys, winds and drums, in a more natural room.':'How projects sounded before version 0.16. Choose Crafted for a fuller sound.';loudSelect.value=project.finish?String(project.finish.loudness):'';if(!measuring)by('loudnessResult').textContent='Music services turn everything to about −14. Your playback here stays as mixed.';drawKeys()};
  /* ---------- Playing in ---------- */
  const strip=by('playIn'),keys=by('playKeys'),row='awsedftgyhujkolp',white=[0,2,4,5,7,9,11];let octave=4,drums=[36,38,42,46,45,39,49,56],held=new Map(),take=null,access=null;
  const beats=()=>current()?.role==='rhythm'||current()?.instrument==='drums',can=()=>current()&&!current().sound&&!current().audio;
@@ -45,6 +50,6 @@
  function message(e){const [s,n,v]=e.data,kind=s&0xf0;if(strip.hidden)return;if(kind===0x90&&v)down('i'+n,n,Math.max(.05,v/127));else if(kind===0x80||kind===0x90)up('i'+n)}
  function listen(){const inputs=[...access.inputs.values()];for(const i of inputs)i.onmidimessage=message;by('playMidi').textContent=inputs.length?(inputs.length===1?inputs[0].name.slice(0,28):inputs.length+' MIDI keyboards'):'No MIDI keyboard found';by('playMidi').setAttribute('aria-pressed',!!inputs.length)}
  by('playMidi').onclick=async()=>{if(!navigator.requestMIDIAccess)return status('MIDI is not available in this browser. The computer keys still work.');try{access=await navigator.requestMIDIAccess();access.onstatechange=listen;listen()}catch{status('MIDI was not allowed. The computer keys still work.')}};
- window.JagoPlayIn={message,start,stop,down,up,get recording(){return !!take}};
+ window.JagoPlayIn={levels,message,start,stop,down,up,get recording(){return !!take}};
  render();
 })();

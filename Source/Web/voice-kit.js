@@ -37,6 +37,6 @@ const VoiceKit=(()=>{
   // Audio time, not a wall-clock timer, owns voice cleanup in realtime and offline renders.
   const sentinel=ctx.createOscillator(),silent=ctx.createGain();silent.gain.value=0;sentinel.connect(silent).connect(dest);sentinel.start(time);sentinel.stop(end+.01);sentinel.onended=()=>{for(const n of [...nodes,sentinel,silent])try{n.disconnect();}catch{}};
  }
- const release=id=>voices[id]?.release??(['bell','musicbox','harp'].includes(id)?1.2:['strings','pad','choir','organ','bass','sub','synth','chip','flute'].includes(id)?.3:.45);
+ const release=id=>(typeof CraftedVoices!=='undefined'&&CraftedVoices.has(id)&&(CraftedVoices.needed(id)||typeof project!=='undefined'&&project.voicing===2)?CraftedVoices.release(id):undefined)??voices[id]?.release??(['bell','musicbox','harp'].includes(id)?1.2:['strings','pad','choir','organ','bass','sub','synth','chip','flute'].includes(id)?.3:.45);
  return{voices,note,has:id=>!!voices[id],release};
 })();

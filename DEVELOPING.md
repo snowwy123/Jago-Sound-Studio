@@ -14,6 +14,14 @@ With Playwright and Microsoft Edge installed, run `node Source/Tests/sound-refre
 
 For Windows checks, copy Source/Native-probes/sound-refresher.js to a new isolated folder as probe.js and launch Jago-Sound.exe with `--test` followed by that folder. Supplying window.soundOriginalFixture from Source/Tests/0.9/original-bank-fixture.json additionally enables the original-bank comparison. Keep test profiles separate from working profiles. No installer maintenance is exercised by this app probe.
 
+## Crafted instruments, chords and sharing (0.16)
+
+`crafted-voices.js` draws each instrument into memory (struck strings and bars, bowed and blown loops, drums) and plays it like a sampler. New projects carry `voicing: 2`. A project without it keeps the original oscillators, room and levels, so old work sounds the same. One drawing covers three neighbouring notes, and `prepare` draws what a track needs before it plays. Instruments listed under `named` exist only as crafted ones.
+
+`arranging.js` holds `SongChords` (`project.chords`, four scale steps, absent when the mood decides), sections that build or fade (`section.growth`), and `SmallAudio`, which packs the browser's AAC into an M4A. `PartEffects.balance` sets part levels from measured loudness.
+
+Run `node Source/Tests/crafted-browser.cjs`. Levels and tone were set by measurement and spectrograms, not by ear.
+
 ## Interface (0.15)
 
 `Source/Web/index.html` holds the bar, the desk (lanes, notes, sound making and saved sounds), the bottom strip and the panel. The music and sound modules still own their controls; `shell.js` runs last, puts those controls in their task, draws the mixer rows and handles Find. `sound.css` holds this studio's colours and parts, including one colour for each musical role.

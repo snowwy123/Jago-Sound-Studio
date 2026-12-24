@@ -37,6 +37,10 @@ const PartEffects=(()=>{
   for(const d of channels)for(let i=0;i<n;i++)d[i]*=gain*hold[i];
  }
  function finish(channels,rate,target,ceiling=.891){let now=loudness(channels,rate);if(!Number.isFinite(now))return now;const source=channels.map(d=>d.slice());let gain=10**((target-now)/20);for(let pass=0;pass<4;pass++){channels.forEach((d,i)=>d.set(source[i]));limit(channels,rate,gain,ceiling);now=loudness(channels,rate);if(Math.abs(target-now)<.15)break;gain=Math.min(40,gain*10**((target-now)/20))}return now}
- return{times,fields,on,validate,connect,tail,loudness,limit,finish};
+ // Where each kind of part should sit against the melody, in decibels.
+ const seats={melody:0,sound:-3,audio:-1,rhythm:.5,bass:-1,harmony:-5,texture:-7};
+ // New volumes from measured loudness. Parts of the same kind share their seat; quiet or silent parts are left alone.
+ function balance(parts){const heard=parts.filter(p=>Number.isFinite(p.level)&&p.level>-65&&p.volume>.005);if(heard.length<2)return null;const crowd={};for(const p of heard)crowd[p.role]=(crowd[p.role]||0)+1;const wants=heard.map(p=>({id:p.id,gain:(seats[p.role]??-3)-3*Math.log2(crowd[p.role])-(p.level-20*Math.log10(p.volume))}));const top=Math.max(...wants.map(w=>w.gain));return Object.fromEntries(wants.map(w=>[w.id,Math.round(Math.max(.02,Math.min(.9,.9*10**((w.gain-top)/20)))*100)/100]))}
+ return{seats,balance,times,fields,on,validate,connect,tail,loudness,limit,finish};
 })();
 if(typeof module!=='undefined')module.exports=PartEffects;

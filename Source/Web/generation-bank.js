@@ -87,7 +87,7 @@ const GenerationBank=(()=>{
 
      let j=0;const answering=i%2===1&&!high,shift=Math.floor(r()*3)-1;
 
-     for(const n of pat.notes){const bar=Math.floor(n.step/16),chord=C.moods[p.mood].progress[bar%4],d=theme[j++%theme.length]+(answering?shift:0);n.pitch=C.clamp(C.degree(chord+d,p.key,p.scale,high?5:4),24,96);if(answering&&n.step%4===0&&n.step+1+n.length<pat.bars*16)n.step+=1;n.velocity=C.clamp(n.velocity*(j%8===1?1.15:.95),.05,1)}
+     for(const n of pat.notes){const bar=Math.floor(n.step/16),chord=(p.chords||C.moods[p.mood].progress)[bar%4],d=theme[j++%theme.length]+(answering?shift:0);n.pitch=C.clamp(C.degree(chord+d,p.key,p.scale,high?5:4),24,96);if(answering&&n.step%4===0&&n.step+1+n.length<pat.bars*16)n.step+=1;n.velocity=C.clamp(n.velocity*(j%8===1?1.15:.95),.05,1)}
 
      if(ending){const last=pat.notes.at(-1);if(last)last.pitch=C.degree(0,p.key,p.scale,4)}
 

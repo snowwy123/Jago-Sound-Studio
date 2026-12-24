@@ -245,3 +245,10 @@ dialog:has(.sd-song,#exampleCards,.sr-mixer,#sdVoiceCards,.drum-kit-cards,.score
 #playKeys button.sharp{flex:0 0 0;width:0;overflow:visible;position:relative;z-index:1;margin:0;border:0;background:none}#playKeys button.sharp::before{content:'';position:absolute;top:0;left:-11px;width:22px;height:44px;border-radius:0 0 5px 5px;background:#14252b}
 #playKeys button.outside:not(.sharp){background:#e4e6e6}#playKeys button.down{background:var(--j-pick,#f2b12c)}#playKeys button.sharp.down{background:none}#playKeys button.sharp.down::before{background:var(--j-pick,#f2b12c)}
 #playKeys.pads{gap:6px}#playKeys.pads button{border-radius:8px;align-items:center;padding:0;border:0;background:var(--j-well);color:inherit}#playKeys.pads button.down{background:var(--j-pick,#f2b12c);color:#14252b}
+
+/* Chords: one pick for each bar */
+#chordPicks{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0}
+#chordPicks label{display:block;padding:0;margin:0;background:none}
+#chordPicks select{width:100%;height:44px;padding:0 4px;text-align:center;text-align-last:center;font-weight:700;font-size:15px;border:0;border-radius:8px;background:#48c2b04d;color:var(--ink);appearance:none;cursor:pointer}
+#chordPicks select:hover{filter:brightness(.96)}
+#chordPicks label::after,#chordPicks label svg{display:none}

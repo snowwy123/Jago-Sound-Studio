@@ -136,6 +136,12 @@
     <div class="seed-row"><label>Seed<input id="seed" maxlength="100"></label><button id="newSeed" class="btn" title="Choose a new seed">Shuffle</button></div>
     <div class="stack" id="writeNotes"><button id="generate" class="btn">Write new notes</button></div>
     <p id="generationHint" class="help"></p>
+    <details id="cardChords" open><summary>Chords</summary>
+      <label>Pattern<select id="chordMove"></select></label>
+      <div id="chordPicks" role="group" aria-label="One chord for each bar"></div>
+      <button id="chordListen" class="btn">Hear the chords</button>
+      <p class="help">One chord a bar, repeating. Your notes move with them.</p>
+    </details>
     <details id="cardLength" open><summary>Length and ending</summary>
       <div class="seed-row"><label>Seconds<input id="targetLength" type="number" min="5" max="180" step="1" value="45"></label><button id="applyLength" class="btn">Set</button></div>
       <p id="lengthHint" class="help"></p>
@@ -145,7 +151,7 @@
     </details>
     <details id="cardKey"><summary>Key</summary>
       <label>Starts on<select id="key"></select></label>
-      <label>Colour<select id="scale"><option value="major">Bright · major</option><option value="minor">Reflective · minor</option><option value="dorian">Open · dorian</option></select></label>
+      <label>Colour<select id="scale"><option value="major">Bright · major</option><option value="minor">Reflective · minor</option><option value="dorian">Open · dorian</option><option value="lydian">Dreaming · lydian</option><option value="mixolydian">Easy-going · mixolydian</option><option value="phrygian">Shadowy · phrygian</option><option value="harmonic">Dramatic · harmonic minor</option></select></label>
       <p class="help">Notes you already have stay as they are.</p>
     </details>
     <details id="cardShape"><summary>Shape the song</summary><div class="stack"></div></details>
@@ -160,9 +166,11 @@
     <h2>Mix</h2>
     <label>Whole track <input id="master" type="range" min="0" max="1" step=".01"></label>
     <label>Room <input id="room" type="range" min="0" max="1" step=".01"></label>
+    <label>Instruments<select id="voicing"><option value="2">Crafted</option><option value="1">Original</option></select></label>
+    <p id="voicingNote" class="help"></p>
     <h3>Parts</h3>
     <div id="mixParts"></div>
-    <div class="stack" id="mixTools"></div>
+    <div class="stack" id="mixTools"><button id="balanceParts" class="btn" title="Listens to every part and sets their levels">Balance parts</button></div>
     <details id="loudnessCard" open><summary>Loudness</summary><label>Export at<select id="loudnessTarget"></select></label><button id="loudnessMeasure" class="btn">Measure this track</button><p id="loudnessResult" class="help" role="status"></p></details>
     <details><summary>Session notes</summary><textarea id="sessionNotes" rows="5" placeholder="Where will you use this? What should change?"></textarea></details>
   </section>
@@ -196,10 +204,11 @@
 <dialog id="dialog"><div class="dialog-head"><h2 id="dialogTitle"></h2><button id="dialogClose" aria-label="Close">×</button></div><div id="dialogBody"></div></dialog>
 <input id="projectFile" type="file" accept=".jagomusic,.json" hidden><input id="soundRecipeFile" type="file" accept=".jagosound,.json" hidden><input id="audioFile" type="file" accept="audio/*" hidden>
 <script>/*LOOK*/</script>
-<script>/*COMPOSER*/</script><script>/*CUSTOM_SOUND*/</script><script>/*GENERATION_BANK*/</script><script>/*VOICE_KIT*/</script><script>/*DRUM_KITS*/</script><script>/*PART_EFFECTS*/</script>
+<script>/*COMPOSER*/</script><script>/*CUSTOM_SOUND*/</script><script>/*GENERATION_BANK*/</script><script>/*VOICE_KIT*/</script><script>/*DRUM_KITS*/</script><script>/*CRAFTED_VOICES*/</script><script>/*PART_EFFECTS*/</script>
 <script>/*AUDIO*/</script><script>/*FILES*/</script><script>/*APP*/</script><script>/*SUITE_ROUND*/</script><script>/*SCORE_WORKSHOP*/
 /*SFX_WORKSHOP*/</script><script>/*SOUND_STAGE*/</script><script>/*SUITE_BRIDGE*/</script><script>/*MUSICAL_TIMING*/</script><script>/*SUITE_ADAPTER*/</script><script>/*PART_COORDINATION*/</script><script>/*REFRESHER*/</script><script>/*INGREDIENT_FAMILIES*/</script><script>/*SOUND_EDITING*/</script><script>/*MUSICAL_FIT*/</script><script>/*SOUND_DIRECTIONS*/</script><script>/*RHYTHM_DIRECTIONS*/</script><script>/*RHYTHM_UI*/</script><script>/*SOUND_EXAMPLES*/</script>
 <script>/*PLAY_IN*/</script>
+<script>/*ARRANGING*/</script>
 <script>/*SHELL*/</script>
 </body>
 </html>
