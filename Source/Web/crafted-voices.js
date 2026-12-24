@@ -49,6 +49,11 @@ const CraftedVoices=(()=>{
   whistle:{count:6,power:2,tilt:.4,spread:5,formants:[],attack:.045,release:.14,open:.1,vibrato:[5.3,12,.25],air:.03,level:0.316},
   organ:{drawbars:[[.5,.45],[1,1],[1.5,.28],[2,.62],[3,.3],[4,.3],[6,.1],[8,.12]],spread:7,formants:[],attack:.008,release:.07,open:0,turn:[5.9,5],level:0.388}
  };
+ // The third drawing, for projects with `voicing: 3`. Longer fades, measured against recorded instruments, and a steady centre to every held note.
+ // ring: how much longer it sounds. slope: how gently that shortens up the keyboard. core: how much of a held tone is one steady player.
+ const longer={piano:1.75,felt:1.55,lofi:1.5,pluck:1.5,nylon:1.7,steel:1.55,harp:1.45,pizz:1.35,bass:1.6,upright:1.35,koto:1.35,harpsi:1.7,marimba:1.3,kalimba:1.3,musicbox:1.3,bell:1.3,glassfm:1.35,vibes:1.5,steelpan:1.15,handpan:1.5,tubular:1.35,epiano:1.75,tine:1.75};
+ const core={strings:.5,pad:.4,ribbon:.25,choir:.45,brass:.7,accordion:.95,organ:.97},paired={accordion:[8,.2],brass:[-7,.16]};
+ const power3={piano:[1,.1]},level3={lofi:0.851,felt:0.806,nylon:0.793,pizz:0.867,steel:0.835,piano:0.737,marimba:0.873,pluck:0.831,bass:0.922,bell:0.915,kalimba:0.877,steelpan:0.917,harp:0.888,glassfm:0.868,upright:0.978,harpsi:0.799,handpan:0.837,musicbox:0.886,tubular:0.895,pad:1.029,vibes:0.870,koto:0.793,cello:1.090,ribbon:0.980,strings:1.003,flute:1.143,clarinet:0.808,violin:0.896,choir:1.049,brass:0.924,whistle:0.899,accordion:1.085,reed:0.760,organ:0.933,tine:0.844,trumpet:0.874,oboe:0.855,epiano:0.887};
  const named={
   steel:{name:'Steel-string guitar',family:'Strings',gm:25,note:'Bright picked strings with a wooden body.'},
   pizz:{name:'Plucked section',family:'Strings',gm:45,note:'A small group of strings, plucked short.'},
@@ -84,14 +89,14 @@ const CraftedVoices=(()=>{
   const n=Math.min(out[0].length,Math.round(RATE*seconds)),a=1-Math.exp(-TAU*tone/RATE);
   for(let ch=0;ch<2;ch++){let l=0,l2=0;for(let i=0;i<n;i++){l+=a*(r()*2-1-l);l2+=a*(l-l2);out[ch][i]+=l2*level*3*Math.exp(-i/(RATE*.009))*Math.min(1,i/20)}}
  }
- function finishStruck(out,def,r,attack){
-  const n=out[0].length,rise=Math.max(1,Math.round(attack*RATE)),fall=Math.round(.03*RATE);
+ function finishStruck(out,def,r,attack,tail=.03){
+  const n=out[0].length,rise=Math.max(1,Math.round(attack*RATE)),fall=Math.round(tail*RATE);
   for(const d of out)for(let i=0;i<n;i++){if(i<rise)d[i]*=.5-.5*Math.cos(Math.PI*i/rise);if(i>n-fall)d[i]*=(n-i)/fall}
   if(def.hiss){let l=0;for(let i=0;i<n;i++){l+=.3*(r()*2-1-l);const v=l*def.hiss*(1-i/n);out[0][i]+=v;out[1][i]-=v*.6}}
   return out;
  }
- function drawStruck(id,pitch){
-  const def=struck[id],f=hz(pitch),r=random(id+pitch),ring=def.ring*2**(-(pitch-60)/(def.modes?20:17)),seconds=Math.min(def.modes?5:6.5,Math.max(.5,ring*1.05)),n=Math.round(seconds*RATE),out=[new Float32Array(n),new Float32Array(n)],top=RATE*.42;
+ function drawStruck(id,pitch,v=2){
+  const def=struck[id],now=v===3,[power,tilt]=now&&power3[id]||[def.power,def.tilt],f=hz(pitch),r=random(id+pitch),ring=def.ring*(now?longer[id]||1:1)*2**(-(pitch-60)/(now?26:def.modes?20:17)),seconds=Math.min(now?7.5:def.modes?5:6.5,Math.max(.5,ring*1.05)),n=Math.round(seconds*RATE),out=[new Float32Array(n),new Float32Array(n)],top=RATE*.42;
   // A sine that fades, worked out from its two previous values.
   const add=(freq,amp,fade,phase,pan)=>{
    if(freq>top||amp<.0004)return;
@@ -104,7 +109,7 @@ const CraftedVoices=(()=>{
   else{
    const count=Math.min(def.count,Math.floor(top/f)),soft=1+Math.max(0,pitch-60)/40;
    for(let k=1;k<=count;k++){
-    let amp=Math.abs(Math.sin(Math.PI*k*def.pos))/k**def.power*Math.exp(-(k-1)*def.tilt*soft)+.012/k;
+    let amp=(now?.18+.82*Math.abs(Math.sin(Math.PI*k*def.pos)):Math.abs(Math.sin(Math.PI*k*def.pos)))/k**power*Math.exp(-(k-1)*tilt*soft)+.012/k;
     const freq=f*k*Math.sqrt(1+def.stiff*2**((pitch-60)/14)*k*k);
     for(const [at,gain]of def.body||[])amp*=1+(gain-1)*Math.exp(-(((freq-at)/(at*.35))**2));
     sum+=amp;const life=ring/(1+(k-1)*def.damp);
@@ -118,25 +123,25 @@ const CraftedVoices=(()=>{
   const scale=1/Math.max(.2,sum);for(const d of out)for(let i=0;i<n;i++)d[i]*=scale;
   knock(out,r,def.knock*(pitch>72?.8:1),def.knockTone*2**((pitch-60)/40));
   if(def.shake){const [rate,depth]=def.shake;for(let i=0;i<n;i++){const m=depth*Math.min(1,i/RATE/.4)*Math.sin(TAU*rate*i/RATE);out[0][i]*=1+m;out[1][i]*=1-m*.6}}
-  return{data:finishStruck(out,def,r,def.attack),loop:false};
+  return{data:finishStruck(out,def,r,def.attack,now&&ring>seconds?.6:.03),loop:false};
  }
  // A tine swinging past a pickup: a bent sine with a short bell on top.
- function drawTine(id,pitch){
-  const def=tines[id],f=hz(pitch),r=random(id+pitch),ring=4.6*2**(-(pitch-60)/22),n=Math.round(Math.min(5.5,ring)*RATE),out=[new Float32Array(n),new Float32Array(n)],w=TAU*f/RATE,wb=TAU*Math.min(RATE*.4,f*(pitch>76?3.98:7.03))/RATE;
+ function drawTine(id,pitch,v=2){
+  const def=tines[id],now=v===3,f=hz(pitch),r=random(id+pitch),ring=4.6*(now?longer[id]:1)*2**(-(pitch-60)/(now?30:22)),n=Math.round(Math.min(now?7.5:5.5,ring)*RATE),out=[new Float32Array(n),new Float32Array(n)],w=TAU*f/RATE,wb=TAU*Math.min(RATE*.4,f*(pitch>76?3.98:7.03))/RATE;
   for(let i=0;i<n;i++){
    const t=i/RATE,e=Math.exp(-6.9*t/ring)*(.75+.25*Math.exp(-t*7)),bite=def.bite*(.22+.78*Math.exp(-t*(3.2+pitch/30)))*Math.min(1.1,60/pitch),x=Math.sin(w*i),y=Math.tanh((x+.32)*bite)-Math.tanh(.32*bite),b=Math.sin(wb*i+.4)*def.bell*Math.exp(-t*11),s=(y/Math.max(.8,bite)*1.05+b)*e;
    out[0][i]=s;out[1][i]=s+Math.sin(w*1.0006*i)*.05*e;
   }
   for(const d of out){let l=0;const a=TAU*18/RATE;for(let i=0;i<n;i++){l+=a*(d[i]-l);d[i]=(d[i]-l)*.75}}
-  knock(out,r,.07,1400,.03);return{data:finishStruck(out,{},r,.0014),loop:false};
+  knock(out,r,.07,1400,.03);return{data:finishStruck(out,{},r,.0014,now&&ring>7.5?.6:.03),loop:false};
  }
  function inverse(re,im){
   const n=re.length;
   for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
   for(let len=2;len<=n;len<<=1){const half=len>>1,step=TAU/len,cos=new Float64Array(half),sin=new Float64Array(half);for(let k=0;k<half;k++){cos[k]=Math.cos(step*k);sin[k]=Math.sin(step*k)}for(let i=0;i<n;i+=len)for(let k=0;k<half;k++){const a=i+k,b=a+half,x=re[b]*cos[k]-im[b]*sin[k],y=re[b]*sin[k]+im[b]*cos[k];re[b]=re[a]-x;im[b]=im[a]-y;re[a]+=x;im[a]+=y}}
  }
- function drawHeld(id,pitch){
-  const def=held[id],f=hz(pitch),size=1<<17,bin=RATE/size,amps=new Float64Array(size/2);
+ function drawHeld(id,pitch,v=2){
+  const steady=v===3?core[id]??.97:0,lines=[],def=held[id],f=hz(pitch),size=1<<17,bin=RATE/size,amps=new Float64Array(size/2);
   const partials=def.drawbars?[...def.drawbars]:Array.from({length:Math.min(def.count,Math.floor(RATE*.42/f))},(_,i)=>{const k=i+1;return[k,(k%2?1:def.even??1)/k**def.power*Math.exp(-(k-1)*def.tilt*Math.max(.6,2**((pitch-60)/24)))]});
   if(def.sub)partials.push([.5,def.sub]);
   for(const [ratio,base]of partials){
@@ -144,10 +149,11 @@ const CraftedVoices=(()=>{
    if(def.formants.length){let shape=def.floor??1;for(const [at,width,gain]of def.formants)shape+=(gain-(def.floor?0:1))*Math.exp(-(((freq-at)/width)**2));level*=Math.max(.02,shape)}
    const width=Math.max(bin*1.1,freq*(2**(def.spread/1200)-1)*(1+ratio*.01)),low=Math.max(1,Math.floor((freq-width*3)/bin)),high=Math.min(size/2-1,Math.ceil((freq+width*3)/bin)),shape=[];let power=0;
    for(let i=low;i<=high;i++){const v=Math.exp(-(((i*bin-freq)/width)**2));shape.push(v);power+=v*v}
-   for(let i=low;i<=high;i++)amps[i]=Math.hypot(amps[i],level*shape[i-low]/Math.sqrt(power||1));
+   const loose=level*Math.sqrt(1-steady);for(let i=low;i<=high;i++)amps[i]=Math.hypot(amps[i],loose*shape[i-low]/Math.sqrt(power||1));
+   if(steady)for(const [cents,share]of paired[id]?[[0,1],paired[id]]:[[0,1]])lines.push([Math.round(freq*2**(cents/1200)/bin),level*Math.sqrt(steady)*share]);
   }
   if(def.air)for(let i=Math.round(700/bin);i<Math.round(9000/bin);i++)amps[i]=Math.hypot(amps[i],def.air*Math.sqrt(bin/60)*Math.exp(-((Math.log2(i*bin/2600)/1.1)**2)));
-  const data=[0,1].map(ch=>{const r=random(id+pitch+'|'+ch),re=new Float64Array(size),im=new Float64Array(size);for(let i=1;i<size/2;i++)if(amps[i]>1e-7){const a=r()*TAU;re[i]=amps[i]*Math.cos(a);im[i]=amps[i]*Math.sin(a)}inverse(re,im);return Float32Array.from(re)});
+  const data=[0,1].map(ch=>{const r=random(id+pitch+'|'+ch),re=new Float64Array(size),im=new Float64Array(size);for(let i=1;i<size/2;i++)if(amps[i]>1e-7){const a=r()*TAU;re[i]=amps[i]*Math.cos(a);im[i]=amps[i]*Math.sin(a)}const same=random(id+pitch+'|line');for(const [i,level]of lines){const a=same()*TAU;if(i>0&&i<size/2){re[i]+=level*Math.cos(a);im[i]+=level*Math.sin(a)}}inverse(re,im);return Float32Array.from(re)});
   // A solo player sits in the middle; a section spreads out.
   const wide=Math.min(1,def.spread/24);let sum=0;
   for(let i=0;i<size;i++){const a=data[0][i],b=data[1][i],m=(a+b)*Math.SQRT1_2;data[0][i]=a*wide+m*(1-wide);data[1][i]=b*wide+m*(1-wide);sum+=data[0][i]**2+data[1][i]**2}
@@ -191,8 +197,8 @@ const CraftedVoices=(()=>{
  }
  // One drawing covers three neighbouring notes.
  const root=pitch=>Math.round((pitch-60)/3)*3+60,drawn=id=>!!(struck[id]||held[id]||tines[id]);
- const draw=(id,pitch)=>struck[id]?drawStruck(id,pitch):held[id]?drawHeld(id,pitch):drawTine(id,pitch);
- const tone=(id,pitch)=>keep(id+'|'+root(pitch),()=>draw(id,root(pitch)));
+ const draw=(id,pitch,v=2)=>struck[id]?drawStruck(id,pitch,v):held[id]?drawHeld(id,pitch,v):drawTine(id,pitch,v);
+ const toneKey=(id,pitch,v)=>id+'|'+root(pitch)+'|'+v,tone=(id,pitch,v)=>keep(toneKey(id,pitch,v),()=>draw(id,root(pitch),v));
  const drum=(pitch,s,turn)=>keep('drum|'+pitch+'|'+JSON.stringify(s)+'|'+turn,()=>drawDrum(pitch,s,turn));
  // Repeated hats and snares take turns between three slightly different hits.
  const turning=[42,38,46,70],turnOf=(time,pitch)=>turning.includes(pitch)?Math.abs(Math.round(time*97))%3:0;
@@ -206,7 +212,7 @@ const CraftedVoices=(()=>{
   if(pitch===42||pitch===46){const open=chokes.get(dest);if(open&&open.time<=time&&open.end>time){open.gain.gain.setValueAtTime(open.level,time);open.gain.gain.linearRampToValueAtTime(0,time+.012);chokes.delete(dest)}if(pitch===46)chokes.set(dest,{gain,level,time,end:time+t.buffer.duration})}
   source.start(time);source.onended=()=>{for(const n of [source,filter,gain])n.disconnect()};
  }
- function note(ctx,dest,id,pitch,time,duration,velocity,drumSettings){
+ function note(ctx,dest,id,pitch,time,duration,velocity,drumSettings,crafted){
   if(id==='drums'){hit(ctx,dest,pitch,time,velocity,drumSettings);return true}
   if(!has(id))return false;
   const f=hz(pitch),top=ctx.sampleRate*.45,hold=Math.max(.04,duration),rel=release(id),gain=ctx.createGain(),filter=ctx.createBiquadFilter(),nodes=[gain,filter],g=gain.gain;
@@ -219,10 +225,10 @@ const CraftedVoices=(()=>{
    for(const [type,ratio,amp,cents]of sub?[['sine',1,1,0],['triangle',1,.28,0],['sine',2,.1,0]]:[['sawtooth',1,.5,-7],['sawtooth',1,.5,6],['square',.5,.2,0]]){last=ctx.createOscillator();const a=ctx.createGain();last.type=type;last.frequency.value=f*ratio;last.detune.value=cents;a.gain.value=amp;last.connect(a).connect(filter);last.start(time);last.stop(end+.2);nodes.push(last,a)}
    last.onended=()=>nodes.forEach(n=>n.disconnect());return true;
   }
-  const t=tone(id,pitch),source=ctx.createBufferSource(),rate=2**((pitch-root(pitch))/12),off=time+hold;let end;
+  const v=crafted===3?3:2,even=v===3?level3[id]??1:1,t=tone(id,pitch,v),source=ctx.createBufferSource(),rate=2**((pitch-root(pitch))/12),off=time+hold;let end;
   source.buffer=t.buffer;source.playbackRate.value=rate;source.connect(filter);nodes.push(source);
   if(t.loop){
-   const def=held[id],attack=Math.min(def.attack*(1.25-velocity*.5),hold*.6),level=def.level*velocity**1.15,swell=Math.min(off,time+attack+.25),reach=level*(.86+.14*(swell-time-attack)/.25);
+   const def=held[id],attack=Math.min(def.attack*(1.25-velocity*.5),hold*.6),level=def.level*even*velocity**1.15,swell=Math.min(off,time+attack+.25),reach=level*(.86+.14*(swell-time-attack)/.25);
    source.loop=true;g.setValueAtTime(0,time);g.linearRampToValueAtTime(level*.86,time+attack);g.linearRampToValueAtTime(reach,swell);g.setValueAtTime(reach,off);g.setTargetAtTime(0,off,def.release/4);end=off+def.release*1.6;
    const bright=Math.min(top,f*(4+velocity*7)+1400+velocity*3600);
    if(def.open){filter.frequency.setValueAtTime(bright/(1+def.open),time);filter.frequency.linearRampToValueAtTime(bright,time+attack*1.6+.05)}else filter.frequency.value=top;
@@ -230,7 +236,7 @@ const CraftedVoices=(()=>{
    if(def.turn&&source.detune)swing(source.detune,...def.turn,time,end);
    source.start(time,(pitch*.37+Math.max(0,time)*.61)%1*(t.buffer.duration-.01));source.stop(end);
   }else{
-   const def=struck[id]||tines[id],level=def.level*velocity**1.3;end=Math.min(off+rel*1.6,time+t.buffer.duration/rate);
+   const def=struck[id]||tines[id],level=def.level*even*velocity**1.3;end=Math.min(off+rel*1.6,time+t.buffer.duration/rate);
    g.setValueAtTime(level,time);g.setValueAtTime(level,off);g.setTargetAtTime(0,off,rel/4);filter.frequency.value=Math.min(top,f*(2.5+velocity**1.6*15)+700+velocity*2600);
    if(def.wow&&source.detune)swing(source.detune,.7,6,time,end);
    source.start(time);source.stop(end);
@@ -239,14 +245,14 @@ const CraftedVoices=(()=>{
  }
  // The earlier synths that stay as they were, brought up to the level of the rest.
  const trims={resonant:2,roundfm:1.8,widesaw:1.5,acid:2.4,clav:2,chip:.8,crunch:.72},trim=id=>trims[id]??1;
- const uses=(p,id)=>p.voicing===2||needed(id);
+ const uses=(p,id)=>p.voicing>=2||needed(id);
  // Draws what a track will need before it plays, letting the page breathe between tones.
  async function prepare(p){
   const wanted=new Map;
   for(const t of p.tracks){if(t.sound||t.audio||!uses(p,t.instrument))continue;const s=t.instrument==='drums'&&DrumKits.settings(t.drumSettings);
    for(const part of p.sections){if(t.enabled?.[part.id]===false)continue;for(const n of t.patterns?.[part.id]?.notes||[]){
     if(s){const pitch=drumLevel[n.pitch]?n.pitch:42;for(const turn of turning.includes(pitch)?[0,1,2]:[0])wanted.set('drum|'+pitch+'|'+JSON.stringify(s)+'|'+turn,()=>drum(pitch,s,turn))}
-    else if(drawn(t.instrument))wanted.set(t.instrument+'|'+root(n.pitch),()=>tone(t.instrument,n.pitch))}}}
+    else if(drawn(t.instrument))wanted.set(toneKey(t.instrument,n.pitch,p.voicing===3?3:2),()=>tone(t.instrument,n.pitch,p.voicing===3?3:2))}}}
   let last=performance.now();for(const [key,make]of [...wanted].slice(0,limit)){if(cache.has(key))continue;make();if(performance.now()-last>30){await new Promise(r=>setTimeout(r,0));last=performance.now()}}
  }
  /* ---------- The room ---------- */
@@ -262,6 +268,6 @@ const CraftedVoices=(()=>{
   const scale=Math.sqrt((.35+amount*2)*rate*2*.45**2/3/(2*(2.5+amount)+1)/energy);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<n;i++)d[i]*=scale}
   return b;
  }
- return{trim,trims,note,prepare,room,has,uses,needed,named,release,draw,drawDrum,struck,held,tines,live,drumLevel};
+ return{trim,trims,level3,note,prepare,room,has,uses,needed,named,release,draw,drawDrum,struck,held,tines,live,drumLevel};
 })();
 if(typeof module!=='undefined')module.exports=CraftedVoices;

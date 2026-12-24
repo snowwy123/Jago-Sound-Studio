@@ -9,6 +9,7 @@ const parts={
  LOOK:'look.js',
  COMPOSER:'composer.js',
  CUSTOM_SOUND:'custom-sound.js',
+ TUNE_WRITER:'tune-writer.js',
  GENERATION_BANK:'generation-bank.js',
  VOICE_KIT:'voice-kit.js',
  DRUM_KITS:'drum-kits.js',

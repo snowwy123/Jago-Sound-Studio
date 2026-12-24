@@ -4,7 +4,7 @@
 
 const GenerationBank=(()=>{
 
- const approaches={original:{name:'Jago original',note:'The familiar Jago recipe, with all its existing choices.'},arrangement:{name:'Arrangement-led',note:'Contrasting sections, gradual entrances, breaks and bigger returns.'},groove:{name:'Groove-led',note:'Bass and drums lead, with syncopation and quieter answering phrases.'},motif:{name:'Motif-led',note:'A recognisable theme develops through replies, variations and returns.'}};
+ const approaches={written:{name:'Written tune',note:'One theme, stated, answered and brought home. Each mood has its own phrasing, and chords and bass move smoothly under it.'},original:{name:'Jago original',note:'The familiar Jago recipe, with all its existing choices.'},arrangement:{name:'Arrangement-led',note:'Contrasting sections, gradual entrances, breaks and bigger returns.'},groove:{name:'Groove-led',note:'Bass and drums lead, with syncopation and quieter answering phrases.'},motif:{name:'Motif-led',note:'A recognisable theme develops through replies, variations and returns.'}};
 
  const originalGenerate=Composer.generate;
 
@@ -17,6 +17,8 @@ const GenerationBank=(()=>{
   p.songRecipe=p.songRecipe||{};p.songRecipe.approach=approach;p.songRecipe.engineVersion='jago-bank-1';
 
   if(approach==='original')return p;
+
+  if(approach==='written'){p.songRecipe.engineVersion='jago-tune-1';return Composer.validate(TuneWriter.write(p,options))}
 
   const C=Composer,r=C.random(p.seed+'|'+approach),amount=C.clamp(Number(options.contrast??.65),0,1),themes=[[0,2,4,2,1,4,3,0],[0,4,3,2,0,1,2,0],[4,2,0,1,2,4,3,0],[0,1,3,4,2,1,2,0]],theme=themes[Math.floor(r()*themes.length)],groove=options.groove||'natural';
 
@@ -105,7 +107,7 @@ const GenerationBank=(()=>{
 
  function alternatives(options,count=3){return Array.from({length:count},(_,i)=>song({...options,seed:String(options.seed||'jago').slice(0,90)+'-idea-'+(i+1)}))}
 
- function regenerate(options={},previous=null){const p=originalGenerate(options,previous);if(!previous||!previous.songRecipe||!approaches[previous.songRecipe.approach]||previous.songRecipe.approach==='original')return p;p.songRecipe={...previous.songRecipe,seed:p.seed,mood:p.mood};for(const t of p.tracks){if(t.locked||t.sound||t.audio)continue;const prior=previous.tracks.find(x=>x.id===t.id);for(const section of p.sections){const target=prior?.patterns[section.id]?.bars,pat=t.patterns[section.id];if(!target||!pat||target===pat.bars)continue;const source=pat.notes;pat.notes=[];for(let offset=0;offset<target*16;offset+=64)for(const n of source){if(n.step+offset>=target*16)continue;pat.notes.push({...n,id:n.id+'-r'+offset,step:n.step+offset,length:Math.min(n.length,target*16-n.step-offset)})}pat.bars=target}}return apply(p,p.songRecipe)}
+ function regenerate(options={},previous=null){const {approach,...plain}=options,p=originalGenerate(plain,previous);if(!previous&&approach==='written')return apply(p,{approach});if(!previous||!previous.songRecipe||!approaches[previous.songRecipe.approach]||previous.songRecipe.approach==='original')return p;p.songRecipe={...previous.songRecipe,seed:p.seed,mood:p.mood};for(const t of p.tracks){if(t.locked||t.sound||t.audio)continue;const prior=previous.tracks.find(x=>x.id===t.id);for(const section of p.sections){const target=prior?.patterns[section.id]?.bars,pat=t.patterns[section.id];if(!target||!pat||target===pat.bars)continue;const source=pat.notes;pat.notes=[];for(let offset=0;offset<target*16;offset+=64)for(const n of source){if(n.step+offset>=target*16)continue;pat.notes.push({...n,id:n.id+'-r'+offset,step:n.step+offset,length:Math.min(n.length,target*16-n.step-offset)})}pat.bars=target}}return apply(p,p.songRecipe)}
 
  Composer.generate=regenerate;
 

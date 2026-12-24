@@ -8,8 +8,8 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'),assert=req
  const drums=await p.evaluate(()=>{const bad=[];for(const kit of Object.keys(DrumKits.kits))for(const pitch of Object.keys(DrumKits.sounds))for(const v of [0,1]){const t=CraftedVoices.drawDrum(+pitch,{kit,weight:v,brightness:v,decay:v},0);let peak=0;for(const d of t.data)for(const x of d){if(!Number.isFinite(x)){bad.push(kit+pitch);break}peak=Math.max(peak,Math.abs(x))}if(peak<.02||peak>1.2)bad.push(kit+' '+pitch+' '+peak)}return bad});
  ok(!drums.length,'every drum sounds in every kit '+drums.slice(0,4));
  const old=await p.evaluate(()=>{const q=Composer.generate({mood:'cosy',seed:'x'});delete q.voicing;const v=Composer.validate(q);return[v.voicing,Composer.generate({mood:'cosy',seed:'x'}).voicing]});
- ok(old[0]===undefined&&old[1]===2,'earlier projects keep their instruments; new ones are crafted');
- await p.click('[data-task=mix]');await p.selectOption('#voicing','1');ok(await p.evaluate(()=>project.voicing===undefined),'the original instruments can be chosen');await p.click('#undo');ok(await p.evaluate(()=>project.voicing===2),'and undone');
+ ok(old[0]===undefined&&old[1]===3,'earlier projects keep their instruments; new ones are crafted');
+ await p.click('[data-task=mix]');await p.selectOption('#voicing','1');ok(await p.evaluate(()=>project.voicing===undefined),'the original instruments can be chosen');await p.click('#undo');ok(await p.evaluate(()=>project.voicing===3),'and undone');
  const before=await p.evaluate(()=>project.tracks.map(t=>t.volume));await p.click('#balanceParts');await p.waitForFunction(()=>document.getElementById('balanceParts').textContent==='Balance parts',null,{timeout:60000});
  const after=await p.evaluate(()=>project.tracks.map(t=>t.volume));ok(before.join()!==after.join()&&after.every(v=>v>0&&v<=.9),'parts are balanced '+after);await p.click('#undo');ok(await p.evaluate(()=>project.tracks.map(t=>t.volume).join())===before.join(),'one Undo restores the levels');
  await p.click('[data-task=create]');const notes=()=>p.evaluate(()=>JSON.stringify(project.tracks.map(t=>t.patterns)));const start=await notes();

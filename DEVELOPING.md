@@ -16,7 +16,7 @@ For Windows checks, copy Source/Native-probes/sound-refresher.js to a new isolat
 
 ## Crafted instruments, chords and sharing (0.16)
 
-`crafted-voices.js` draws each instrument into memory (struck strings and bars, bowed and blown loops, drums) and plays it like a sampler. New projects carry `voicing: 2`. A project without it keeps the original oscillators, room and levels, so old work sounds the same. One drawing covers three neighbouring notes, and `prepare` draws what a track needs before it plays. Instruments listed under `named` exist only as crafted ones.
+`crafted-voices.js` draws each instrument into memory (struck strings and bars, bowed and blown loops, drums) and plays it like a sampler. New projects carry `voicing: 3` (steadier held instruments and longer-ringing struck and plucked ones, from 0.20). Projects saved with `voicing: 2` keep the 0.16 to 0.19 drawings. A project without it keeps the original oscillators, room and levels, so old work sounds the same. One drawing covers three neighbouring notes, and `prepare` draws what a track needs before it plays. Instruments listed under `named` exist only as crafted ones.
 
 `arranging.js` holds `SongChords` (`project.chords`, four scale steps, absent when the mood decides), sections that build or fade (`section.growth`), and `SmallAudio`, which packs the browser's AAC into an M4A. `PartEffects.balance` sets part levels from measured loudness.
 
@@ -34,4 +34,6 @@ Run `node Source/Tests/crafted-browser.cjs`. Levels and tone were set by measure
 
 Run `node --test Source/Tests/part-effects.test.cjs` and `node Source/Tests/play-in-browser.cjs [an earlier index.html]`. The second one also compares old projects when given an earlier build. MIDI is tested with simulated messages, not a real keyboard.
 
-The master compressor starts closed, so `AudioEngine.render`, `play` and `hold` give it a short silent run-up (`run(p)`) before the first note. Only projects with `voicing: 2` have it; older ones render exactly as before. `render` cuts the run-up off again.
+The master compressor starts closed, so `AudioEngine.render`, `play` and `hold` give it a short silent run-up (`run(p)`) before the first note. Only projects with `voicing: 2` or later have it; older ones render exactly as before. `render` cuts the run-up off again.
+
+`tune-writer.js` writes the Written tune approach: a theme bar, its answer and a close, then chords and bass around it. `trace` finds the cheapest path through all the notes of a phrase at once. Each mood names a manner (gentle, flowing, bouncy, driving, laid, dark). `Composer.generate` without `approach:'written'` still gives the original recipe note for note, because saved seeds and tests rely on it.
