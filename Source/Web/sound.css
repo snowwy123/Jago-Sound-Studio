@@ -157,7 +157,8 @@ body[data-mode=music] #nextStep>:not(#completeSong),body[data-mode=sounds] #next
 .ingredient-list{display:none}
 .ingredient-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0 8px}
 .ingredient-head h3{width:100%;margin:0;font-size:16px}
-#panel .ingredient-head button{width:auto;flex:1;text-align:center;margin:0}
+#panel .ingredient-head{display:grid;grid-template-columns:1fr 1fr}#panel .ingredient-head h3{grid-column:1/-1}
+#panel .ingredient-head button{width:auto;text-align:center;margin:0}
 #panel fieldset{border:0;border-top:1px solid var(--j-rule);margin:12px 0 0;padding:12px 0 0}
 #panel legend{font-weight:700;float:left;width:100%;margin-bottom:6px}
 #cardFolders .row{display:grid}
@@ -252,3 +253,32 @@ dialog:has(.sd-song,#exampleCards,.sr-mixer,#sdVoiceCards,.drum-kit-cards,.score
 #chordPicks select{width:100%;height:44px;padding:0 4px;text-align:center;text-align-last:center;font-weight:700;font-size:15px;border:0;border-radius:8px;background:#48c2b04d;color:var(--ink);appearance:none;cursor:pointer}
 #chordPicks select:hover{filter:brightness(.96)}
 #chordPicks label::after,#chordPicks label svg{display:none}
+/* Making sounds: picking ingredients, starting points and quick curves */
+#dialog.wide{width:min(860px,94vw)}
+.starter-tools{display:grid;grid-template-columns:1fr 200px;gap:10px;align-items:start;margin:12px 0}
+.starter-cards,.pick-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.starter-cards article{background:var(--j-well);border-radius:12px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.starter-cards :is(b,small){grid-column:1/-1}.starter-cards small{opacity:.75;margin-top:-4px}
+.starter-cards button{height:32px;border-radius:8px;background:var(--j-panel);font-weight:600}
+.pick-title{margin:16px 0 8px;font-size:15px}
+.pick-cards article{position:relative;background:var(--j-well);border-radius:12px}
+.pick-cards .pick-main{display:block;width:100%;height:100%;min-height:72px;text-align:left;padding:11px 48px 11px 13px;border-radius:12px;background:none;white-space:normal}
+.pick-cards .pick-main:hover{background:var(--j-press,#0001)}
+.pick-cards small{display:block;margin-top:3px;font-weight:400;line-height:1.35;opacity:.8}
+.pick-cards .pick-hear{position:absolute;right:9px;top:9px;width:32px;height:32px;padding:0;border-radius:50%;background:var(--j-panel);font-size:11px}
+.ingredient-add button.primary{background:var(--j-go);color:var(--j-goText)}
+.curve-shapes{display:flex;flex-wrap:wrap;gap:5px}
+.curve-shapes button{height:30px!important;padding:0 10px!important;font-size:13px}
+.ingredient-more{margin:0 0 6px}
+.ingredient-more summary{font-weight:600}
+.ingredient-more summary em{font-style:normal;font-size:12px;padding:1px 7px;border-radius:6px;background:var(--j-go);color:var(--j-goText);margin-left:6px}
+#panel .matter-fields{margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--j-rule)}
+.custom-empty .pick-cards article{background:#ffffff14}.custom-empty .pick-cards .pick-hear{background:#ffffff26;color:#fff}.custom-empty .pick-main{color:#fff}
+.own-keys{display:flex;height:110px;margin:12px 0;touch-action:manipulation}
+.own-keys button{padding:0;border-radius:0 0 6px 6px;min-width:0}
+.own-keys .white{flex:1;height:110px;background:#fff;border:1px solid var(--j-rule);z-index:0}
+.own-keys .black{width:4%;margin:0 -2%;height:66px;background:#14181f;z-index:1}
+.own-keys button:active{background:var(--j-go)}
+.own-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin-top:10px}
+.own-list button{text-align:left}
+.own-part{display:grid;gap:6px;margin:6px 0}

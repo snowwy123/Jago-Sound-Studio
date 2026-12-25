@@ -33,9 +33,9 @@
   for (const id of ['srNotesOpen', 'hearSelectedNote', 'selectGenerate']) by(id).className = 'btn';
 
   const side = by('soundsView').querySelector('aside');
-  side.prepend(by('createCustomSound'), by('srInventIngredients'));
-  for (const id of ['createCustomSound', 'srInventIngredients', 'srLoopCheck']) by(id).className = 'btn';
-  by('srInventIngredients').textContent = 'Invent from ingredients…';
+  side.prepend(by('createCustomSound'), by('startSound'), by('srInventIngredients'));
+  for (const id of ['createCustomSound', 'startSound', 'srInventIngredients', 'srLoopCheck']) by(id).className = 'btn';
+  by('srInventIngredients').textContent = 'Invent sounds…';
 
   const folders = by('soundFolderFilter').closest('.row');
   folders.removeAttribute('style');
@@ -135,13 +135,25 @@
   /* ---------- Making sounds ---------- */
   // A sound built from ingredients is timed and drawn on the desk; its numbers stay in the panel.
   const drawSound = renderSound;
+  let picture = 0;
   renderSound = function () {
-    drawSound();
     const root = by('soundSettings'),
       desk = by('soundBuild');
+    // The old pieces go first: they carry the same names, and the new ones would be wired to them.
     desk.replaceChildren();
+    drawSound();
     const custom = root.querySelector('.custom-builder');
-    if (custom) desk.append(...all('.ingredient-add,.ingredient-timeline,.curve-pair', custom));
+    if (custom) desk.append(...all('.ingredient-add,.ingredient-timeline,.custom-empty,.curve-pair', custom));
+    clearTimeout(picture);
+    if (!custom && !soundBuffer && !A.soundPlaying) {
+      const recipe = C.clone(soundRecipe), same = JSON.stringify(recipe);
+      picture = setTimeout(async () => {
+        try {
+          const b = await A.renderSound(recipe, 22050);
+          if (!A.soundPlaying && !soundBuffer && JSON.stringify(soundRecipe) === same) waveform(b);
+        } catch {}
+      }, 220);
+    }
     for (const label of all('label:has(input[type=checkbox])', root)) label.className = 'check';
     for (const text of all('p.hint', root)) text.className = 'help';
     slides(root);

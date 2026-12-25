@@ -37,3 +37,9 @@ Run `node --test Source/Tests/part-effects.test.cjs` and `node Source/Tests/play
 The master compressor starts closed, so `AudioEngine.render`, `play` and `hold` give it a short silent run-up (`run(p)`) before the first note. Only projects with `voicing: 2` or later have it; older ones render exactly as before. `render` cuts the run-up off again.
 
 `tune-writer.js` writes the Written tune approach: a theme bar, its answer and a close, then chords and bass around it. `trace` finds the cheapest path through all the notes of a phrase at once. Each mood names a manner (gentle, flowing, bouncy, driving, laid, dark). `Composer.generate` without `approach:'written'` still gives the original recipe note for note, because saved seeds and tests rely on it.
+
+## Making sounds (0.21)
+
+`sound-matter.js` draws thirteen kinds of thing (struck objects, strings, creaks, footsteps, voices, chirps, water, wind, crackle, electricity, engines, metal tones, grain clouds) straight into samples. `custom-sound.js` layers them with the earlier tone, noise, impact and recording ingredients; wobble, repeats, echo, resonance and the filter curve are absent from a recipe until used, so earlier sounds stay as they were. `sound-starters.js` holds the ready-made sounds and quick curve shapes, `ingredient-families.js` invents new ones, and `own-voice.js` lets a part play any sound as its instrument (`track.instrument==='own'`, `track.own={recipe,root,tune,ring}`).
+
+Checks: `node Source/Tests/sound-matter.test.cjs` and `node Source/Tests/sound-maker.cjs [earlier index.html]`; the second compares earlier custom sounds with the build given. The scripts in `Source/Tests/0.9` open the old copy in `Studios` and are kept as history.
