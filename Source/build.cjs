@@ -16,6 +16,7 @@ const parts={
  DRUM_KITS:'drum-kits.js',
  CRAFTED_VOICES:'crafted-voices.js',
  PART_EFFECTS:'part-effects.js',
+ PART_RIDES:'part-rides.js',
  AUDIO:'audio.js',
  FILES:'files.js',
  APP:'app.js',
@@ -39,6 +40,7 @@ const parts={
  SOUND_EXAMPLES:'sound-examples.js',
  PLAY_IN:'play-in.js',
  ARRANGING:'arranging.js',
+ SONG_LINES:'song-lines.js',
  SHELL:'shell.js'
 };
 let html=read('index.html');

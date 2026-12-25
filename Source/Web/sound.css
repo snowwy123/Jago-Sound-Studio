@@ -282,3 +282,40 @@ dialog:has(.sd-song,#exampleCards,.sr-mixer,#sdVoiceCards,.drum-kit-cards,.score
 .own-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin-top:10px}
 .own-list button{text-align:left}
 .own-part{display:grid;gap:6px;margin:6px 0}
+
+/* A part over the song */
+#lineSwitch{display:flex;margin:0 auto 0 14px;padding:3px;border-radius:10px;background:var(--j-well)}
+#lineSwitch[hidden]{display:none}
+#lineSwitch button{height:30px;padding:0 12px;border:0;border-radius:8px;background:none;color:inherit;font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
+#lineSwitch button[aria-pressed=true]{background:var(--j-panel);box-shadow:0 1px 4px #0002}
+#patternEditor.lines .note-tools>:not(#patternAudition){display:none}
+#patternEditor.lines #playIn{display:none}
+#songLines{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+#songLines[hidden],#pianoScroll[hidden]{display:none}
+.line-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#lineKinds{display:flex;gap:4px;margin-right:auto}
+#lineKinds .btn[aria-pressed=true]{background:var(--role,var(--j-pick));color:#14142b}
+#lineKinds .btn[data-used]::after{content:"";width:7px;height:7px;margin-left:7px;border-radius:50%;background:currentColor;display:inline-block}
+#lineShape{width:auto;height:36px;border-radius:9px}
+#lineArt{flex:1;min-height:120px;width:100%;border-radius:10px 10px 0 0;background:var(--j-well);touch-action:none;cursor:crosshair;display:block;outline-offset:-2px}
+#lineArt text{font:600 12px "Albert Sans","Segoe UI",sans-serif;fill:var(--j-text);pointer-events:none}
+#lineArt .invite{fill:var(--j-quiet);font-size:14px}
+#lineArt .tag{font-size:13px;font-weight:700;paint-order:stroke;stroke:var(--j-panel);stroke-width:4px}
+#lineArt .even{fill:var(--j-panel)}#lineArt .odd{fill:var(--j-well)}
+#lineArt .bar{stroke:var(--j-rule);fill:none}
+#lineArt .line{stroke:var(--role,var(--j-pick));stroke-width:4;fill:none;stroke-linejoin:round}
+#lineArt .idle{stroke-dasharray:3 9;stroke-linecap:round;opacity:.8}
+#lineArt .under{fill:var(--role,var(--j-pick));opacity:.22}
+#lineArt circle{fill:var(--j-panel);stroke:var(--j-text);stroke-width:2.5;cursor:grab}
+#lineArt circle.chosen{fill:var(--role,var(--j-pick))}
+#lineArt circle:focus{outline:none;stroke-width:4}
+#lineArt .head{stroke:var(--j-text);stroke-width:2;pointer-events:none}
+/* Chord ideas */
+.chord-ideas{display:grid;gap:8px;margin:10px 0}
+.chord-idea{display:grid;grid-template-columns:repeat(4,minmax(52px,1fr)) auto auto;gap:5px;align-items:center;padding:9px;border-radius:12px;background:var(--j-well)}
+.chord-idea p{grid-column:1/-1;margin:0;font-size:14px}
+.chord-idea b{padding:10px 2px;border-radius:8px;background:#48c2b04d;text-align:center;font-size:15px}
+.chord-idea b.new{box-shadow:inset 0 0 0 2px #48c2b0}
+@media(max-width:940px){#lineSwitch{margin-left:6px}#lineSwitch button{padding:0 8px;font-size:13px}}
+.chord-idea .btn{background:var(--j-panel)}
+@media(max-width:560px){#lineSwitch{margin-left:0}.editor-head{flex-wrap:wrap}#lineKinds{flex-wrap:wrap}.chord-idea{grid-template-columns:repeat(4,1fr)}.chord-idea .btn{grid-column:span 2}}
